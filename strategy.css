@@ -9,6 +9,8 @@
 .tile.search-area::before{background:#ffe76d63}
 .tile.activity-area::after{background:#6bb8f05c}
 .tile.selected-resident{outline:3px solid #46d8bd;outline-offset:-3px;z-index:3}
+#map .tile.move-source-tile{outline:3px dashed #ffb703!important;outline-offset:-3px;box-shadow:inset 0 0 0 999px rgba(255,193,7,.26);z-index:4}
+#map .tile.move-source-tile .map-equipment,#map .tile.move-source-tile .unit{opacity:.72;transform:scale(.93)}
 .dialog:has(.analysis-scroll){max-width:min(900px,95vw);width:95vw}
 .analysis-scroll{max-height:58vh;overflow-y:auto;overflow-x:auto;font-size:13px;line-height:1.5}
 .analysis-scroll h3{font-size:15px;margin:15px 0 7px}
