@@ -1,0 +1,19 @@
+{
+  "name": "立ち退きません！ ～地下のわけあり荘～",
+  "short_name": "わけあり荘",
+  "description": "掘って、住まわせて、立ち退き業者を撃退！",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#261b14",
+  "theme_color": "#261b14",
+  "icons": [
+    {
+      "src": "assets/hero/character_moguru(1).png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,6 +1,8 @@
 (() => { 'use strict';
 const sfx=n=>typeof WakeariAudio!=='undefined'&&WakeariAudio.playSfx(n),bgm=s=>typeof WakeariAudio!=='undefined'&&WakeariAudio.setScene(s),bgmPause=p=>typeof WakeariAudio!=='undefined'&&WakeariAudio.setPaused(p);
-const syncGuide=()=>typeof WakeariGuide!=='undefined'&&WakeariGuide.syncLive({sessionActive,wave:S?.wave,phase:S?.phase,activeTab,mode,tiles:S?.tiles,rooms:S?.rooms,units:S?.units,equip:S?.equip,money:S?.money,connected:typeof bfs==='function'?!!bfs(ENTRY,OFFICE):false,storyOpen:typeof StoryUI!=='undefined'&&StoryUI.isOpen(),modalOpen:!$('modal').classList.contains('hidden')}),maybeOpenFirstGuide=()=>typeof WakeariGuide!=='undefined'&&WakeariGuide.maybeAutoOpenFirst();
+let lastShellScreen='';
+const notifyShellScreen=()=>{if(typeof window==='undefined'||window.parent===window)return;const m=$('modal');const scr=m&&!m.classList.contains('hidden')&&m.classList.contains('wake-title-screen')?'title':typeof StoryUI!=='undefined'&&StoryUI.isOpen()?'story':'game';if(scr===lastShellScreen)return;lastShellScreen=scr;try{window.parent.postMessage({type:'wakeari-screen-state',screen:scr},window.location.origin&&window.location.origin!=='null'?window.location.origin:'*')}catch{}};
+const syncGuide=()=>{notifyShellScreen();return typeof WakeariGuide!=='undefined'&&WakeariGuide.syncLive({sessionActive,wave:S?.wave,phase:S?.phase,activeTab,mode,tiles:S?.tiles,rooms:S?.rooms,units:S?.units,equip:S?.equip,money:S?.money,connected:typeof bfs==='function'?!!bfs(ENTRY,OFFICE):false,storyOpen:typeof StoryUI!=='undefined'&&StoryUI.isOpen(),modalOpen:!$('modal').classList.contains('hidden')})},maybeOpenFirstGuide=()=>typeof WakeariGuide!=='undefined'&&WakeariGuide.maybeAutoOpenFirst();
 const W=20,H=12,ENTRY=5*W,OFFICE=5*W+W-2,dirs=[-W,1,W,-1];
 const TYPES={
  pak:{name:'パクゾー',icon:'🍖',size:[3,3],limit:1,unlock:1,cost:25,hp:75,atk:18,range:4,interval:.9,move:.53,desc:'敵を追いかけて攻撃。3回噛むと3秒お昼寝。'},

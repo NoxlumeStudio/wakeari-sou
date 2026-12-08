@@ -7,7 +7,7 @@
     "dev": "node server.js",
     "start": "node server.js",
     "build": "node -e \"console.log('Static site build complete')\"",
-    "lint": "node --check server.js && node --check audio.js && node --check story.js && node --check guide.js && node --check game.js"
+    "lint": "node --check server.js && node --check viewport-shell.js && node --check audio.js && node --check story.js && node --check guide.js && node --check game.js"
   },
   "dependencies": {
     "express": "^4.21.2"

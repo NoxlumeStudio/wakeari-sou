@@ -11,7 +11,12 @@
   font-family:system-ui,-apple-system,"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
   pointer-events:none;
 }
-body:has(#modal.wake-title-screen:not(.hidden)) #audioDock,
+body:has(#modal.wake-title-screen:not(.hidden)) #audioDock{
+  top:12px;
+  left:14px;
+  right:auto;
+  align-items:flex-start;
+}
 body:has(#storyOverlay:not(.hidden)) #audioDock{
   top:12px;
   right:14px;
@@ -140,7 +145,14 @@ body:has(#storyOverlay:not(.hidden)) #audioDock{
     right:10px;
     flex-direction:column-reverse;
   }
-  body:has(#modal.wake-title-screen:not(.hidden)) #audioDock,
+  body:has(#modal.wake-title-screen:not(.hidden)) #audioDock{
+    top:8px;
+    left:8px;
+    right:auto;
+    bottom:auto;
+    align-items:flex-start;
+    flex-direction:column;
+  }
   body:has(#storyOverlay:not(.hidden)) #audioDock{
     top:8px;
     bottom:auto;

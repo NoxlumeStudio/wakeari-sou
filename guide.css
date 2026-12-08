@@ -12,7 +12,8 @@
 }
 body:has(#modal.wake-title-screen:not(.hidden)) #guideDock{
   top:12px;
-  right:108px;
+  left:112px;
+  right:auto;
 }
 body:has(#storyOverlay:not(.hidden)) #guideDock{
   display:none;
@@ -642,8 +643,9 @@ body:has(#storyOverlay:not(.hidden)) #guideDock{
   }
   body:has(#modal.wake-title-screen:not(.hidden)) #guideDock{
     top:8px;
+    left:96px;
+    right:auto;
     bottom:auto;
-    right:94px;
   }
   #guideOpenBtn{
     font-size:12px;
