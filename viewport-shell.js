@@ -12,6 +12,7 @@
   const safeProbe = document.getElementById('safe-area-probe');
   const fsBtn = document.getElementById('fullscreenBtn');
   const fsLabel = fsBtn ? fsBtn.querySelector('.fs-label') : null;
+  const fsRecommendNote = document.getElementById('fsRecommendNote');
   const rotateNotice = document.getElementById('rotateNotice');
   const rotateDismissBtn = document.getElementById('rotateDismissBtn');
   const helpModal = document.getElementById('fullscreenHelpModal');
@@ -125,12 +126,14 @@
   function updateFullscreenButton() {
     if (!fsBtn) return;
     const active = isFullscreen();
+    const standalone = isStandaloneApp();
+    root.dataset.fullscreen = active ? 'true' : 'false';
+    root.dataset.standalone = standalone ? 'true' : 'false';
     fsBtn.classList.toggle('is-fullscreen', active);
     fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
-    fsBtn.setAttribute(
-      'aria-label',
-      active ? '全画面表示を解除 (EXIT FULLSCREEN)' : '全画面表示にする (FULLSCREEN)'
-    );
+    const tip = active ? '全画面表示を解除 (EXIT FULLSCREEN)' : '全画面表示にする (FULLSCREEN)';
+    fsBtn.setAttribute('aria-label', tip);
+    fsBtn.setAttribute('title', tip);
     if (fsLabel) {
       fsLabel.textContent = active ? 'EXIT FULLSCREEN' : 'FULLSCREEN';
     }
@@ -156,26 +159,11 @@
     const availW = Math.max(1, vw - safe.left - safe.right);
     const availH = Math.max(1, vh - safe.top - safe.bottom);
 
-    const naturalScale = Math.max(MIN_SCALE, Math.min(availW / DESIGN_WIDTH, availH / DESIGN_HEIGHT));
-    const naturalTopMargin = (availH - DESIGN_HEIGHT * naturalScale) / 2;
-
-    // On gameplay/story screens, reserve top space only when the natural letterbox
-    // cannot cleanly fit the top-right fullscreen button above the HUD without overlap.
-    let extraTop = 0;
-    if (currentScreen !== 'title' && fsBtn && !fsBtn.hidden) {
-      const btnRect = fsBtn.getBoundingClientRect();
-      const btnBottomRel = btnRect.bottom > 0 ? btnRect.bottom - safe.top : 62;
-      const neededTop = btnBottomRel + 6;
-      if (naturalTopMargin < neededTop) {
-        extraTop = Math.ceil(neededTop);
-      }
-    }
-
-    const usableH = Math.max(1, availH - extraTop);
-    const scale = Math.max(MIN_SCALE, Math.min(availW / DESIGN_WIDTH, usableH / DESIGN_HEIGHT));
+    // Always maximize the logical 1890x1027 canvas to 100% of available safe-area space
+    // without shrinking the game viewport during gameplay.
+    const scale = Math.max(MIN_SCALE, Math.min(availW / DESIGN_WIDTH, availH / DESIGN_HEIGHT));
     currentScale = scale;
 
-    root.style.setProperty('--shell-extra-top', `${extraTop}px`);
     root.style.setProperty('--game-scale', String(scale));
     fit.style.width = `${(DESIGN_WIDTH * scale).toFixed(3)}px`;
     fit.style.height = `${(DESIGN_HEIGHT * scale).toFixed(3)}px`;
@@ -304,6 +292,11 @@
 
   if (fsBtn) {
     fsBtn.addEventListener('click', () => {
+      toggleFullscreen();
+    });
+  }
+  if (fsRecommendNote) {
+    fsRecommendNote.addEventListener('click', () => {
       toggleFullscreen();
     });
   }

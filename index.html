@@ -14,7 +14,7 @@
   <meta property="og:description" content="掘って、住まわせて、立ち退き業者を撃退！">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="assets/hero/character_moguru(1).png">
-  <link rel="stylesheet" href="viewport-shell.css?v=2">
+  <link rel="stylesheet" href="viewport-shell.css?v=4">
 </head>
 <body>
   <div id="safe-area-probe" aria-hidden="true"></div>
@@ -24,21 +24,24 @@
     </div>
   </main>
 
-  <button id="fullscreenBtn" type="button" aria-pressed="false" aria-label="全画面表示にする (FULLSCREEN)">
-    <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="15 3 21 3 21 9"></polyline>
-      <polyline points="9 21 3 21 3 15"></polyline>
-      <line x1="21" y1="3" x2="14" y2="10"></line>
-      <line x1="3" y1="21" x2="10" y2="14"></line>
-    </svg>
-    <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <polyline points="4 14 10 14 10 20"></polyline>
-      <polyline points="20 10 14 10 14 4"></polyline>
-      <line x1="14" y1="10" x2="21" y2="3"></line>
-      <line x1="3" y1="21" x2="10" y2="14"></line>
-    </svg>
-    <span class="fs-label">FULLSCREEN</span>
-  </button>
+  <div id="fullscreenDock">
+    <button id="fullscreenBtn" type="button" aria-pressed="false" aria-label="全画面表示にする (FULLSCREEN)" title="全画面表示にする (FULLSCREEN)">
+      <svg class="fs-icon fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="15 3 21 3 21 9"></polyline>
+        <polyline points="9 21 3 21 3 15"></polyline>
+        <line x1="21" y1="3" x2="14" y2="10"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <svg class="fs-icon fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polyline points="4 14 10 14 10 20"></polyline>
+        <polyline points="20 10 14 10 14 4"></polyline>
+        <line x1="14" y1="10" x2="21" y2="3"></line>
+        <line x1="3" y1="21" x2="10" y2="14"></line>
+      </svg>
+      <span class="fs-label">FULLSCREEN</span>
+    </button>
+    <div id="fsRecommendNote" aria-hidden="true">▲ 全画面プレイがおすすめ！</div>
+  </div>
 
   <aside id="rotateNotice" role="status" aria-live="polite" hidden>
     <div class="rotate-card">
@@ -70,6 +73,6 @@
   </div>
 
   <div id="shellToast" role="status" aria-live="polite" hidden></div>
-  <script src="viewport-shell.js?v=2"></script>
+  <script src="viewport-shell.js?v=3"></script>
 </body>
 </html>
