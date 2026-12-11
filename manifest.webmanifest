@@ -1,19 +1,42 @@
 {
+  "id": "./",
   "name": "立ち退きません！ ～地下のわけあり荘～",
   "short_name": "わけあり荘",
-  "description": "掘って、住まわせて、立ち退き業者を撃退！",
-  "start_url": "./",
+  "description": "掘って、住まわせて、立ち退き業者を撃退！地下アパート防衛シミュレーションゲーム",
+  "lang": "ja",
+  "dir": "ltr",
+  "start_url": "./?source=pwa",
   "scope": "./",
   "display": "standalone",
+  "display_override": [
+    "fullscreen",
+    "standalone"
+  ],
   "orientation": "landscape",
   "background_color": "#261b14",
   "theme_color": "#261b14",
+  "categories": [
+    "games",
+    "strategy"
+  ],
   "icons": [
     {
-      "src": "assets/hero/character_moguru(1).png",
+      "src": "assets/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
+    },
+    {
+      "src": "assets/pwa/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }

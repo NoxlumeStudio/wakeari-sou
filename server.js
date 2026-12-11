@@ -15,9 +15,16 @@ app.use((req, res, next) => {
     reqPath === '/server.js' ||
     reqPath === '/package.json' ||
     reqPath === '/package-lock.json' ||
-    reqPath.startsWith('/node_modules/')
+    reqPath.startsWith('/node_modules/') ||
+    reqPath.startsWith('/scripts/')
   ) {
     return res.status(404).end();
+  }
+  if (reqPath === '/sw.js' || reqPath === '/pwa-version.json') {
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+  } else if (reqPath === '/manifest.webmanifest') {
+    res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-cache');
   }
   next();
 });

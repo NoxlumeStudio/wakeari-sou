@@ -14,6 +14,8 @@
   const fsLabel = fsBtn ? fsBtn.querySelector('.fs-label') : null;
   const fsRecommendNote = document.getElementById('fsRecommendNote');
   const rotateNotice = document.getElementById('rotateNotice');
+  const rotateTitle = rotateNotice ? rotateNotice.querySelector('.rotate-title') : null;
+  const rotateDesc = rotateNotice ? rotateNotice.querySelector('.rotate-desc') : null;
   const rotateDismissBtn = document.getElementById('rotateDismissBtn');
   const helpModal = document.getElementById('fullscreenHelpModal');
   const helpCloseBtn = document.getElementById('fullscreenHelpClose');
@@ -24,6 +26,7 @@
   let portraitDismissed = false;
   let rafId = 0;
   let toastTimer = 0;
+  let orientationLockAttemptedOnGesture = false;
 
   root.dataset.screen = currentScreen;
 
@@ -71,7 +74,7 @@
     return Boolean(getFullscreenElement());
   }
 
-  function isStandaloneApp() {
+  function isStandalonePwa() {
     try {
       if (window.navigator && window.navigator.standalone === true) return true;
       if (typeof window.matchMedia === 'function') {
@@ -90,15 +93,58 @@
     return /iPad|iPhone|iPod/.test(ua) || (platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   }
 
+  function getDeviceClass(vw, vh) {
+    const ua = navigator.userAgent || '';
+    const isIpad = /iPad/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (isIpad) return 'tablet';
+
+    const coarse = (() => {
+      try {
+        return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches;
+      } catch {
+        return false;
+      }
+    })();
+
+    const minDim = Math.min(vw, vh);
+    if (/iPhone|iPod|Android.*Mobile|Windows Phone/i.test(ua)) return 'phone';
+    if (coarse && minDim <= 560) return 'phone';
+    if (coarse || /Android/i.test(ua)) return 'tablet';
+    return 'desktop';
+  }
+
   function isCompactOrTouchDevice(vw, vh) {
+    const cls = getDeviceClass(vw, vh);
+    if (cls === 'phone' || cls === 'tablet') return true;
+    return Math.min(vw, vh) <= 820;
+  }
+
+  function syncEnvironmentFlags(vw, vh) {
+    const standalone = isStandalonePwa();
+    const device = getDeviceClass(vw, vh);
+    root.dataset.pwa = standalone ? 'true' : 'false';
+    root.dataset.standalone = standalone ? 'true' : 'false';
+    root.dataset.device = device;
+    return { standalone, device };
+  }
+
+  function tryLockLandscape() {
     try {
-      if (typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches) {
-        return true;
+      if (
+        typeof screen !== 'undefined' &&
+        screen.orientation &&
+        typeof screen.orientation.lock === 'function'
+      ) {
+        const res = screen.orientation.lock('landscape');
+        if (res && typeof res.catch === 'function') {
+          res.catch(() => {
+            // Silently ignore on unsupported platforms (e.g., iOS Safari or non-fullscreen desktop)
+          });
+        }
       }
     } catch {
-      // ignore
+      // ignore orientation lock errors
     }
-    return Math.min(vw, vh) <= 820;
   }
 
   function showToast(text) {
@@ -126,9 +172,10 @@
   function updateFullscreenButton() {
     if (!fsBtn) return;
     const active = isFullscreen();
-    const standalone = isStandaloneApp();
+    const standalone = isStandalonePwa();
     root.dataset.fullscreen = active ? 'true' : 'false';
     root.dataset.standalone = standalone ? 'true' : 'false';
+    root.dataset.pwa = standalone ? 'true' : 'false';
     fsBtn.classList.toggle('is-fullscreen', active);
     fsBtn.setAttribute('aria-pressed', active ? 'true' : 'false');
     const tip = active ? '全画面表示を解除 (EXIT FULLSCREEN)' : '全画面表示にする (FULLSCREEN)';
@@ -139,13 +186,22 @@
     }
   }
 
-  function updatePortraitNotice(vw, vh) {
+  function updatePortraitNotice(vw, vh, env) {
     if (!rotateNotice) return;
     const isPortrait = vh > vw;
     if (!isPortrait) {
       portraitDismissed = false;
       rotateNotice.hidden = true;
       return;
+    }
+    if (rotateTitle && rotateDesc) {
+      if (env.standalone && env.device === 'phone') {
+        rotateTitle.textContent = '端末を横向きにしてください';
+        rotateDesc.textContent = 'アプリ版は横画面でのプレイを標準としています。端末を横向きにすると画面いっぱいに表示されます。';
+      } else {
+        rotateTitle.textContent = '横画面でのプレイをおすすめします';
+        rotateDesc.textContent = '端末を横向きにすると地下マップが画面いっぱいに表示されます。';
+      }
     }
     const shouldShow = isCompactOrTouchDevice(vw, vh) && !portraitDismissed;
     rotateNotice.hidden = !shouldShow;
@@ -155,6 +211,7 @@
     if (!viewport || !fit || !frame) return;
 
     const { width: vw, height: vh } = getViewportSize();
+    const env = syncEnvironmentFlags(vw, vh);
     const safe = getSafeInsets();
     const availW = Math.max(1, vw - safe.left - safe.right);
     const availH = Math.max(1, vh - safe.top - safe.bottom);
@@ -168,7 +225,7 @@
     fit.style.width = `${(DESIGN_WIDTH * scale).toFixed(3)}px`;
     fit.style.height = `${(DESIGN_HEIGHT * scale).toFixed(3)}px`;
 
-    updatePortraitNotice(vw, vh);
+    updatePortraitNotice(vw, vh, env);
   }
 
   function scheduleLayout() {
@@ -245,14 +302,20 @@
     updateFullscreenButton();
     scheduleLayout();
 
-    if (!ok && !isFullscreen()) {
-      if (isStandaloneApp()) {
-        showToast('すでにホーム画面アプリとして全画面表示中です。');
-      } else if (isIosDevice()) {
-        openHelpModal();
-      } else {
-        showToast('このブラウザー環境では全画面表示を利用できません。通常表示のままプレイできます。');
+    if (ok || isFullscreen()) {
+      const { width: vw, height: vh } = getViewportSize();
+      if (getDeviceClass(vw, vh) === 'phone') {
+        tryLockLandscape();
       }
+      return;
+    }
+
+    if (isStandalonePwa()) {
+      showToast('すでにホーム画面アプリとして全画面表示中です。');
+    } else if (isIosDevice()) {
+      openHelpModal();
+    } else {
+      showToast('このブラウザー環境では全画面表示を利用できません。通常表示のままプレイできます。');
     }
   }
 
@@ -287,6 +350,31 @@
       currentScreen = next;
       root.dataset.screen = currentScreen;
       scheduleLayout();
+    }
+  }
+
+  // Prevent unintended iOS pinch-zoom on the outer shell while preserving normal taps & modal scrolling
+  document.addEventListener(
+    'gesturestart',
+    (event) => {
+      event.preventDefault();
+    },
+    { passive: false }
+  );
+
+  // Smartphone PWA: attempt landscape lock gently on startup and once on first gesture
+  function initMobilePwaOrientation() {
+    const { width: vw, height: vh } = getViewportSize();
+    const env = syncEnvironmentFlags(vw, vh);
+    if (env.standalone && env.device === 'phone') {
+      tryLockLandscape();
+      const onFirstGesture = () => {
+        if (orientationLockAttemptedOnGesture) return;
+        orientationLockAttemptedOnGesture = true;
+        tryLockLandscape();
+        window.removeEventListener('pointerdown', onFirstGesture, true);
+      };
+      window.addEventListener('pointerdown', onFirstGesture, { capture: true, passive: true });
     }
   }
 
@@ -331,6 +419,22 @@
     if (!document.hidden) scheduleLayout();
   });
 
+  if (typeof window.matchMedia === 'function') {
+    ['(display-mode: standalone)', '(display-mode: fullscreen)'].forEach((q) => {
+      try {
+        const mq = window.matchMedia(q);
+        if (typeof mq.addEventListener === 'function') {
+          mq.addEventListener('change', () => {
+            updateFullscreenButton();
+            scheduleLayout();
+          });
+        }
+      } catch {
+        // ignore
+      }
+    });
+  }
+
   if (window.visualViewport) {
     window.visualViewport.addEventListener('resize', scheduleLayout, { passive: true });
     window.visualViewport.addEventListener('scroll', scheduleLayout, { passive: true });
@@ -349,13 +453,14 @@
     if (viewport) ro.observe(viewport);
   }
 
-  // Mount game.html directly into the unified scaled frame (no double-iframe overhead)
+  // Mount game.html directly into the unified scaled frame
   if (frame && (!frame.getAttribute('src') || frame.getAttribute('src') === 'about:blank')) {
     frame.src = buildFrameSrc();
   }
 
   updateFullscreenButton();
   computeAndApplyLayout();
+  initMobilePwaOrientation();
 
   window.WakeariViewport = {
     DESIGN_WIDTH,
@@ -363,6 +468,12 @@
     layout: computeAndApplyLayout,
     toggleFullscreen,
     isFullscreen,
+    isStandalonePwa,
+    showToast,
+    getDeviceClass: () => {
+      const { width, height } = getViewportSize();
+      return getDeviceClass(width, height);
+    },
     getScale: () => currentScale,
     getScreen: () => currentScreen
   };

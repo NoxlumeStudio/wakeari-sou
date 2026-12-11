@@ -11,8 +11,9 @@
   <title>立ち退きません！ ～地下のわけあり荘～</title>
   <meta name="description" content="掘って、住まわせて、立ち退き業者を撃退！">
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="apple-touch-icon" href="assets/hero/character_moguru(1).png">
-  <link rel="stylesheet" href="viewport-shell.css?v=4">
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/pwa/icon-192.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/pwa/apple-touch-icon.png">
+  <link rel="stylesheet" href="viewport-shell.css?v=5">
 </head>
 <body>
   <div id="safe-area-probe" aria-hidden="true"></div>
@@ -39,6 +40,33 @@
       <span class="fs-label">FULLSCREEN</span>
     </button>
     <div id="fsRecommendNote" aria-hidden="true">▲ 全画面プレイがおすすめ！</div>
+  </div>
+
+  <div id="pwaTitleDock" aria-label="アプリ・セーブ管理">
+    <button id="installBtn" type="button" aria-label="アプリとしてインストール">
+      <svg class="pwa-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3v12"></path>
+        <polyline points="7 10 12 15 17 10"></polyline>
+        <path d="M5 20h14"></path>
+      </svg>
+      <span>アプリとしてインストール</span>
+    </button>
+    <button id="saveTransferBtn" type="button" aria-label="セーブデータの書き出し・復元">
+      <span>💾 セーブ引き継ぎ</span>
+    </button>
+  </div>
+
+  <aside id="pwaUpdateBanner" role="status" aria-live="polite" hidden>
+    <span class="pwa-update-text">✨ 新しいバージョンが準備できました</span>
+    <div class="pwa-update-actions">
+      <button id="pwaUpdateApplyBtn" class="pwa-update-apply" type="button">今すぐ更新</button>
+      <button id="pwaUpdateLaterBtn" class="pwa-update-later" type="button">あとで</button>
+    </div>
+  </aside>
+
+  <div id="offlineBadge" role="status" aria-live="polite" hidden>
+    <span class="offline-dot" aria-hidden="true"></span>
+    <span>オフラインモード（保存済みデータでプレイ中）</span>
   </div>
 
   <aside id="rotateNotice" role="status" aria-live="polite" hidden>
@@ -70,7 +98,45 @@
     </div>
   </div>
 
+  <div id="installHelpModal" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" hidden>
+    <div class="fs-help-card">
+      <h2 id="installHelpTitle">アプリとしてインストール</h2>
+      <p id="installHelpIntro"></p>
+      <ol id="installHelpSteps" class="fs-help-steps"></ol>
+      <div class="fs-help-actions">
+        <button id="installHelpClose" class="fs-help-close" type="button">とじる</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveTransferModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle" hidden>
+    <div class="fs-help-card save-card">
+      <h2 id="saveModalTitle">💾 セーブデータの引き継ぎ・バックアップ</h2>
+      <p>進行状況・物語の解放記録・音量設定などをまとめて書き出し／復元できます。iPhone等でブラウザー版からホーム画面アプリ版へデータを移す際にもご利用ください。</p>
+      <h3>1. 現在のセーブデータを書き出す</h3>
+      <textarea id="saveExportArea" class="save-textarea" readonly aria-label="書き出し用セーブデータ"></textarea>
+      <div class="save-btn-row">
+        <button id="saveCopyBtn" class="save-action-btn is-secondary" type="button">コピーする</button>
+        <button id="saveDownloadBtn" class="save-action-btn is-secondary" type="button">ファイル保存 (.json)</button>
+      </div>
+      <h3>2. バックアップから復元する</h3>
+      <textarea id="saveImportArea" class="save-textarea" placeholder="ここにバックアップデータ（JSON）を貼り付けるか、下のボタンからファイルを選択してください" aria-label="復元用セーブデータ入力"></textarea>
+      <div class="save-btn-row">
+        <label class="save-file-label">
+          JSONファイルを選択
+          <input id="saveImportFile" type="file" accept=".json,application/json">
+        </label>
+        <button id="saveImportBtn" class="save-action-btn" type="button">セーブデータを復元</button>
+      </div>
+      <div id="saveTransferStatus" class="save-status" role="status" aria-live="polite" hidden></div>
+      <div class="fs-help-actions">
+        <button id="saveModalClose" class="save-action-btn is-secondary" type="button">とじる</button>
+      </div>
+    </div>
+  </div>
+
   <div id="shellToast" role="status" aria-live="polite" hidden></div>
-  <script src="viewport-shell.js?v=3"></script>
+  <script src="viewport-shell.js?v=5"></script>
+  <script src="pwa-manager.js?v=1"></script>
 </body>
 </html>

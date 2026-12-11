@@ -140,16 +140,30 @@ const WakeariAudio = (() => {
     window.addEventListener('touchstart', handler, { capture: true, passive: true });
     window.addEventListener('click', handler, { capture: true, passive: true });
 
+    const resumeAudioCleanly = () => {
+      if (!ctx || !unlocked) return;
+      if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+        ctx.resume().then(() => {
+          if (ctx) {
+            nextNoteTime = ctx.currentTime + 0.06;
+            applyVolumes();
+            if (isLoopScene(currentScene) && !schedulerId) startScheduler();
+          }
+        }).catch(() => {});
+      }
+    };
     document.addEventListener('visibilitychange', () => {
       if (!ctx) return;
       if (document.hidden) {
         if (ctx.state === 'running') ctx.suspend().catch(() => {});
-      } else if (unlocked) {
-        ctx.resume().then(() => {
-          if (ctx) nextNoteTime = ctx.currentTime + 0.06;
-        }).catch(() => {});
+      } else {
+        resumeAudioCleanly();
       }
     });
+    window.addEventListener('pagehide', () => {
+      if (ctx && ctx.state === 'running') ctx.suspend().catch(() => {});
+    });
+    window.addEventListener('pageshow', resumeAudioCleanly);
   }
 
   const isLoopScene = (sc) => sc === 'title' || sc === 'build' || sc === 'battle';
